@@ -1,0 +1,122 @@
+# 核心技术栈：FastAPI (Python)
+# 部署环境目标：腾讯云 (CVM/容器服务 + COS对象存储)
+# 预留了第三方API和大模型集成的接口
+
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import List, Optional
+import uuid
+
+app = FastAPI(title="LegalAI API", version="1.0.0")
+
+# 配置跨域，允许前端Vue调用
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# --- 模型定义 ---
+class RiskItem(BaseModel):
+    id: str
+    risk_name: str
+    risk_level: str  # 高, 中, 低
+    original_text: str
+    redline_suggestion: str
+    playbook_reference: str
+
+class ReviewResponse(BaseModel):
+    doc_id: str
+    score: int
+    risks: List[RiskItem]
+    summary: str
+
+class ChatRequest(BaseModel):
+    doc_id: str
+    message: str
+
+class ChatResponse(BaseModel):
+    reply: str
+    source_quotes: Optional[List[str]] = None
+
+# --- API 路由定义 ---
+
+@app.get("/")
+def read_root():
+    return {"message": "LegalAI Backend Service is running on Python/FastAPI."}
+
+@app.post("/api/v1/document/upload", summary="上传合同文件并触发 Agent 解析")
+async def upload_document(file: UploadFile = File(...)):
+    """
+    接收前端文件上传。
+    【TODO 架构点】：
+    1. 接收文件后，调用腾讯云 COS SDK 将文件存入云端对象存储。
+    2. 如果是图片/扫描件，调用腾讯云 OCR API 提取文本。
+    3. 将提取的文本推送到消息队列（如 RabbitMQ / 腾讯云 TDMQ）进行异步 AI 审查。
+    """
+    doc_id = str(uuid.uuid4())
+    # 模拟保存到腾讯云 COS
+    # cos_url = tencent_cos_client.upload(file)
+    
+    return {"doc_id": doc_id, "filename": file.filename, "status": "processing"}
+
+
+@app.get("/api/v1/document/{doc_id}/review", response_model=ReviewResponse, summary="获取智能审查结果")
+async def get_review_results(doc_id: str):
+    """
+    获取合同风险点和 Redline 建议。
+    【TODO 架构点】：
+    1. 此处数据应从数据库（如腾讯云 TDSQL / MongoDB）中读取。
+    2. 这些数据是后台 LLM Agent 根据指定 Playbook 生成的。
+    """
+    # 模拟数据返回
+    return {
+        "doc_id": doc_id,
+        "score": 65,
+        "summary": "检测到违约金比例过高以及知识产权归属不对等问题。",
+        "risks": [
+            {
+                "id": "r1",
+                "risk_name": "违约金比例过高",
+                "risk_level": "高",
+                "original_text": "每日向甲方支付合同总额 1% 的违约金",
+                "redline_suggestion": "0.1%，且违约金总额不超过合同总额的20%",
+                "playbook_reference": "标准采购 Playbook V2"
+            }
+        ]
+    }
+
+@app.post("/api/v1/chat", response_model=ChatResponse, summary="基于文档的自然语言对话")
+async def chat_with_document(request: ChatRequest):
+    """
+    "与合同对话"功能。
+    【TODO 架构点】：
+    1. 接收问题后，根据 doc_id 在向量数据库（如腾讯云 VectorDB）中检索相关 Chunk (RAG 技术)。
+    2. 将检索内容 + 用户 Prompt 输入给大模型（如 腾讯混元 / DeepSeek）。
+    3. 返回生成的专业解答。
+    """
+    # 模拟 LLM 响应
+    if "违约" in request.message:
+        reply = "根据合同第5.2条，因对方违约导致的终止，我方不承担责任。"
+        quotes = ["第 5 页，第 5.2 款"]
+    else:
+        reply = "我已经了解了您的需求，但这是一个演示环境，大模型尚未正式接入。"
+        quotes = []
+        
+    return {"reply": reply, "source_quotes": quotes}
+
+@app.post("/api/v1/integration/esign", summary="触发电子签名(法大大/e签宝集成)")
+async def trigger_e_signature(doc_id: str, provider: str = "法大大"):
+    """
+    【集成第三方API】：
+    当内部审批通过后，调用法大大或e签宝的 Open API 发起电子签名流程。
+    """
+    return {"status": "success", "message": f"已将文档 {doc_id} 推送至 {provider} 发起签署。"}
+
+if __name__ == "__main__":
+    import uvicorn
+    # 本地启动测试: python app.py
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)

@@ -1,0 +1,210 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #080f1e;
+  color: #e2e8f0;
+  overflow-x: hidden;
+  transition: all 0.3s ease;
+}
+
+body.light-mode {
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.light-mode .ambient-bg {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+}
+
+.light-mode .orb-1 {
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.1) 0%, rgba(0,0,0,0) 70%);
+}
+
+.light-mode .orb-2 {
+  background: radial-gradient(circle, rgba(30, 58, 138, 0.1) 0%, rgba(0,0,0,0) 70%);
+}
+
+.light-mode .glass {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+}
+
+.light-mode .glass-hover:hover {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 15px 35px 0 rgba(34, 211, 238, 0.3);
+  border-color: rgba(34, 211, 238, 0.5);
+}
+
+.light-mode .text-white {
+  color: #1e293b !important;
+}
+
+.light-mode .text-slate-200 {
+  color: #475569 !important;
+}
+
+.light-mode .text-slate-300 {
+  color: #64748b !important;
+}
+
+.light-mode .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.light-mode .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+
+.light-mode .text-cyan-300 {
+  color: #06b6d4 !important;
+}
+
+.light-mode .text-cyan-400 {
+  color: #0891b2 !important;
+}
+
+.light-mode .text-red-400 {
+  color: #dc2626 !important;
+}
+
+.light-mode .text-orange-400 {
+  color: #ea580c !important;
+}
+
+.light-mode .text-green-400 {
+  color: #059669 !important;
+}
+
+.light-mode .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+}
+
+.light-mode .bg-slate-900 {
+  background-color: #e2e8f0 !important;
+}
+
+.light-mode ::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.05);
+}
+
+.light-mode ::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.4);
+}
+
+.light-mode ::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.7);
+}
+
+.light-mode .markdown-body strong {
+  color: #0891b2;
+}
+
+/* 页面切换动画 */
+.slide-up {
+  animation: slideUp 0.5s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 动态光晕背景 */
+.ambient-bg {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.orb-1 {
+  position: absolute;
+  top: -10%; left: -10%;
+  width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.15) 0%, rgba(0,0,0,0) 70%);
+  border-radius: 50%;
+  animation: float 20s infinite alternate;
+}
+.orb-2 {
+  position: absolute;
+  bottom: -20%; right: -10%;
+  width: 70vw; height: 70vw;
+  background: radial-gradient(circle, rgba(30, 58, 138, 0.2) 0%, rgba(0,0,0,0) 70%);
+  border-radius: 50%;
+  animation: float 25s infinite alternate-reverse;
+}
+
+/* 核心要求：毛玻璃效果 (Glassmorphism) */
+.glass {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(34, 211, 238, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* 核心要求：悬浮交互 (Floating & Hover) */
+.glass-hover {
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.glass-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 35px 0 rgba(34, 211, 238, 0.2);
+  border-color: rgba(34, 211, 238, 0.4);
+  background: rgba(30, 41, 59, 0.6);
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.3);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.6);
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(5%, 5%); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(34,211,238,0.5); }
+  50% { opacity: 0.7; text-shadow: none; }
+}
+
+.text-glow {
+  animation: pulse-glow 3s infinite;
+}
+
+/* 简单 Markdown 渲染样式 */
+.markdown-body strong { color: #22d3ee; }
+.markdown-body p { margin-bottom: 0.5rem; }
